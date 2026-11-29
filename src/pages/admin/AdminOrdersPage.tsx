@@ -26,6 +26,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { OrderTimeline } from '@/components/ui/OrderTimeline'
 import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
+import { normalizeOrdersWithPrescription } from '@/lib/orderUtils'
 import { formatDate, formatDateTime, formatCurrency, parseBillMetadata, cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
 import type { Order, Profile, Pharmacy, OrderItem, Bill, BillItem } from '@/types/database'
@@ -74,10 +75,11 @@ export function AdminOrdersPage() {
             .order('created_at', { ascending: false })
 
           if (fallback.data) {
-            return (fallback.data || []).map((order: any) => ({
+            const mapped = (fallback.data || []).map((order: any) => ({
               ...order,
               bill: Array.isArray(order.bill) ? order.bill[0] : order.bill,
-            })) as FullAdminOrder[]
+            }))
+            return normalizeOrdersWithPrescription(mapped) as FullAdminOrder[]
           }
           return []
         }
@@ -88,7 +90,7 @@ export function AdminOrdersPage() {
           bill: Array.isArray(order.bill) ? order.bill[0] : order.bill,
         }))
 
-        return normalized as FullAdminOrder[]
+        return normalizeOrdersWithPrescription(normalized) as FullAdminOrder[]
       } catch (err) {
         console.error('Orders query exception:', err)
         return []

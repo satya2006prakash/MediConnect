@@ -15,6 +15,7 @@ import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { formatCurrency } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
 import { PrescriptionUpload, uploadPrescription, type PrescriptionFile } from '@/components/ui/PrescriptionUpload'
+import { createOrderWithPrescription } from '@/lib/orderUtils'
 import toast from 'react-hot-toast'
 import type { Pharmacy, PharmacyInventory, Medicine } from '@/types/database'
 
@@ -94,21 +95,16 @@ export function PharmacyDetailPage() {
       // Upload prescription (Supabase storage with resilient Data URL fallback)
       const uploaded = await uploadPrescription(prescriptionFile, profile!.id)
 
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          patient_id: profile!.id,
-          pharmacy_id: pharmacy.id,
-          status: 'pending',
-          notes: requestNotes || null,
-          prescription_url: uploaded.url,
-          prescription_name: uploaded.name,
-          prescription_type: uploaded.type,
-        })
-        .select()
-        .single()
+      const { data: order, error: orderError } = await createOrderWithPrescription({
+        patientId: profile!.id,
+        pharmacyId: pharmacy.id,
+        notes: requestNotes || null,
+        prescription: uploaded,
+      })
 
-      if (orderError) throw orderError
+      if (orderError || !order) {
+        throw new Error(orderError?.message || 'Failed to submit order request')
+      }
 
       const items = selectedMedicines.map((medId) => {
         const med = patientMedicines.find((m) => m.id === medId)!

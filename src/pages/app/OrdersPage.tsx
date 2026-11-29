@@ -8,6 +8,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { formatDate } from '@/lib/utils'
+import { normalizeOrdersWithPrescription } from '@/lib/orderUtils'
+import { FileText } from 'lucide-react'
 import type { Order } from '@/types/database'
 
 type OrderWithPharmacy = Order & { pharmacy: { name: string; city: string } }
@@ -29,7 +31,7 @@ export function OrdersPage() {
           console.error('Error fetching orders:', error)
           return []
         }
-        return (data || []) as OrderWithPharmacy[]
+        return normalizeOrdersWithPrescription((data || []) as OrderWithPharmacy[])
       } catch {
         return []
       }
@@ -61,6 +63,12 @@ export function OrdersPage() {
         </div>
       </div>
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {order.prescription_url && (
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+            <FileText className="w-3 h-3" />
+            Rx
+          </span>
+        )}
         <StatusBadge status={order.status} />
         <ArrowRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 hidden sm:block" />
       </div>

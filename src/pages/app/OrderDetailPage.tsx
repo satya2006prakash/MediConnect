@@ -8,6 +8,7 @@ import { OrderTimeline } from '@/components/ui/OrderTimeline'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
+import { normalizeOrderWithPrescription } from '@/lib/orderUtils'
 import { formatDate, formatCurrency, parseBillMetadata } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
 import toast from 'react-hot-toast'
@@ -40,7 +41,8 @@ export function OrderDetailPage() {
           .maybeSingle()
         if (error || !data) return null
         const billData = Array.isArray(data.bill) ? data.bill[0] : data.bill
-        return { ...data, bill: billData || null } as FullOrder
+        const full = { ...data, bill: billData || null } as FullOrder
+        return normalizeOrderWithPrescription(full) as FullOrder
       } catch {
         return null
       }

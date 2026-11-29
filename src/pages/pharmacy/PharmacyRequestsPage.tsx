@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { formatDate } from '@/lib/utils'
+import { normalizeOrdersWithPrescription } from '@/lib/orderUtils'
 import type { Order, Pharmacy } from '@/types/database'
 
 type OrderWithPatient = Order & { patient: { full_name: string; phone: string } }
@@ -43,7 +44,7 @@ export function PharmacyRequestsPage() {
           console.error('Error fetching pharmacy requests:', error)
           return []
         }
-        return (data || []) as OrderWithPatient[]
+        return normalizeOrdersWithPrescription((data || []) as OrderWithPatient[])
       } catch {
         return []
       }

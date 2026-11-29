@@ -9,6 +9,7 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/FormField'
 import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
+import { normalizeOrderWithPrescription } from '@/lib/orderUtils'
 import { formatDate, formatCurrency, parseBillMetadata, generateUniqueBillNumber, cn } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
 import toast from 'react-hot-toast'
@@ -52,7 +53,8 @@ export function PharmacyRequestDetailPage() {
         .single()
       if (error) throw error
       const billData = Array.isArray(data.bill) ? data.bill[0] : data.bill
-      return { ...data, bill: billData || null } as FullRequest
+      const full = { ...data, bill: billData || null } as FullRequest
+      return normalizeOrderWithPrescription(full) as FullRequest
     },
     enabled: !!id,
   })

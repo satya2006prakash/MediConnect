@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { formatDate, formatCurrency, parseBillMetadata, cn } from '@/lib/utils'
+import { normalizeOrdersWithPrescription } from '@/lib/orderUtils'
 import type { Order, Pharmacy, OrderItem, Bill } from '@/types/database'
 
 type OrderWithDetails = Order & {
@@ -68,7 +69,7 @@ export function PharmacyOrdersPage() {
           bill: Array.isArray(order.bill) ? order.bill[0] : order.bill,
         }))
 
-        return normalized as OrderWithDetails[]
+        return normalizeOrdersWithPrescription(normalized) as OrderWithDetails[]
       } catch {
         return []
       }

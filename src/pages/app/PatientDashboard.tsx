@@ -10,6 +10,7 @@ import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { formatDate, getDaysRemaining, getStockStatus } from '@/lib/utils'
+import { normalizeOrdersWithPrescription } from '@/lib/orderUtils'
 import { useMedicineConsumption } from '@/hooks/useMedicineConsumption'
 import type { Medicine, Order } from '@/types/database'
 
@@ -54,7 +55,7 @@ export function PatientDashboard() {
           console.error('Error fetching dashboard orders:', error)
           return []
         }
-        return (data || []) as (Order & { pharmacy: { name: string; city: string } })[]
+        return normalizeOrdersWithPrescription((data || []) as (Order & { pharmacy: { name: string; city: string } })[])
       } catch {
         return []
       }
