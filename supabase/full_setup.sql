@@ -88,9 +88,12 @@ CREATE TABLE IF NOT EXISTS public.orders (
                 'pending','accepted','bill_generated','bill_approved',
                 'processing','dispatched','delivered','rejected','cancelled'
               )) DEFAULT 'pending',
-  notes       text,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  updated_at  timestamptz NOT NULL DEFAULT now()
+  notes              text,
+  prescription_url   text,
+  prescription_name  text,
+  prescription_type  text,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now()
 );
 
 -- 1.6 order_items

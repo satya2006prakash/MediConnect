@@ -107,6 +107,9 @@ export interface Order {
   pharmacy_id: string
   status: OrderStatus
   notes: string | null
+  prescription_url?: string | null
+  prescription_name?: string | null
+  prescription_type?: string | null
   created_at: string
   updated_at: string
   // joined

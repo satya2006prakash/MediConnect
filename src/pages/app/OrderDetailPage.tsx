@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { OrderTimeline } from '@/components/ui/OrderTimeline'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
 import { formatDate, formatCurrency, parseBillMetadata } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
 import toast from 'react-hot-toast'
@@ -121,6 +122,15 @@ export function OrderDetailPage() {
             )}
           </div>
         </Card>
+
+        {/* Prescription Attachment */}
+        <PrescriptionCard
+          url={order.prescription_url}
+          name={order.prescription_name}
+          type={order.prescription_type}
+          title="Attached Doctor's Prescription"
+          description="Your verified prescription document submitted to the pharmacy with this request."
+        />
 
         {/* Order items */}
         <Card>

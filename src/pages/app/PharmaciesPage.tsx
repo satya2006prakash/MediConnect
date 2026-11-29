@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/FormField'
 import { sendAppNotification } from '@/lib/notifications'
+import { PrescriptionUpload, uploadPrescription, type PrescriptionFile } from '@/components/ui/PrescriptionUpload'
 import toast from 'react-hot-toast'
 import type { Pharmacy, Medicine } from '@/types/database'
 
@@ -24,6 +25,7 @@ export function PharmaciesPage() {
   const [selectedPharmacy, setSelectedPharmacy] = useState<Pharmacy | null>(null)
   const [requestNotes, setRequestNotes] = useState('')
   const [selectedMedicines, setSelectedMedicines] = useState<string[]>([])
+  const [prescriptionFile, setPrescriptionFile] = useState<PrescriptionFile | null>(null)
 
   const { data: pharmacies = [], isLoading } = useQuery({
     queryKey: ['pharmacies'],
@@ -68,6 +70,12 @@ export function PharmaciesPage() {
       if (!selectedPharmacy || selectedMedicines.length === 0) {
         throw new Error('Select at least one medicine')
       }
+      if (!prescriptionFile) {
+        throw new Error('Please upload your doctor prescription (PDF, JPG, or PNG) to request medicines')
+      }
+
+      // Upload prescription (storage bucket with resilient Data URL fallback)
+      const uploaded = await uploadPrescription(prescriptionFile, profile!.id)
 
       // Create order
       const { data: order, error: orderError } = await supabase
@@ -77,6 +85,9 @@ export function PharmaciesPage() {
           pharmacy_id: selectedPharmacy.id,
           status: 'pending',
           notes: requestNotes || null,
+          prescription_url: uploaded.url,
+          prescription_name: uploaded.name,
+          prescription_type: uploaded.type,
         })
         .select()
         .single()
@@ -104,17 +115,18 @@ export function PharmaciesPage() {
           userId: selectedPharmacy.owner_id,
           type: 'new_request',
           title: 'New Medicine Order Request',
-          body: `Patient ${profile?.full_name || 'A patient'} requested ${items.length} medicine(s). Please review and generate a bill.`,
+          body: `Patient ${profile?.full_name || 'A patient'} requested ${items.length} medicine(s) with prescription attached. Please review and generate a bill.`,
           referenceId: order.id,
         })
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] })
-      toast.success('Refill request sent to pharmacy!')
+      toast.success('Refill request with prescription sent to pharmacy!')
       setSelectedPharmacy(null)
       setSelectedMedicines([])
       setRequestNotes('')
+      setPrescriptionFile(null)
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -223,15 +235,20 @@ export function PharmaciesPage() {
       {/* Refill Request Modal */}
       <Modal
         isOpen={!!selectedPharmacy}
-        onClose={() => { setSelectedPharmacy(null); setSelectedMedicines([]) }}
+        onClose={() => {
+          setSelectedPharmacy(null)
+          setSelectedMedicines([])
+          setRequestNotes('')
+          setPrescriptionFile(null)
+        }}
         title={`Request refill from ${selectedPharmacy?.name ?? ''}`}
-        description="Select the medicines you need refilled."
-        size="md"
+        description="Select medicines and upload your doctor's prescription."
+        size="lg"
       >
         <div className="space-y-4">
           {/* Medicine multi-select */}
           <div>
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Select medicines</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Select medicines *</p>
             {medicines.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 You haven't added any medicines yet.{' '}
@@ -263,6 +280,16 @@ export function PharmaciesPage() {
             )}
           </div>
 
+          {/* Prescription Upload Section */}
+          <div className="pt-1">
+            <PrescriptionUpload
+              value={prescriptionFile}
+              onChange={setPrescriptionFile}
+              required
+              disabled={requestMutation.isPending}
+            />
+          </div>
+
           <Textarea
             label="Notes for pharmacy"
             placeholder="Any special instructions…"
@@ -271,13 +298,22 @@ export function PharmaciesPage() {
           />
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" onClick={() => { setSelectedPharmacy(null); setSelectedMedicines([]) }}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSelectedPharmacy(null)
+                setSelectedMedicines([])
+                setRequestNotes('')
+                setPrescriptionFile(null)
+              }}
+              disabled={requestMutation.isPending}
+            >
               Cancel
             </Button>
             <Button
               onClick={() => requestMutation.mutate()}
               isLoading={requestMutation.isPending}
-              disabled={selectedMedicines.length === 0}
+              disabled={selectedMedicines.length === 0 || !prescriptionFile}
             >
               Send request
             </Button>

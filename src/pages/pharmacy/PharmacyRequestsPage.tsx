@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { InboxIcon, ArrowRight } from 'lucide-react'
+import { InboxIcon, ArrowRight, FileText } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -88,6 +88,12 @@ export function PharmacyRequestsPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                {req.prescription_url && (
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                    <FileText className="w-3 h-3" />
+                    Prescription
+                  </span>
+                )}
                 <StatusBadge status={req.status} />
                 <ArrowRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />
               </div>

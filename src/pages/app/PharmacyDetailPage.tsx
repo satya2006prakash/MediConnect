@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/Modal'
 import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { formatCurrency } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
+import { PrescriptionUpload, uploadPrescription, type PrescriptionFile } from '@/components/ui/PrescriptionUpload'
 import toast from 'react-hot-toast'
 import type { Pharmacy, PharmacyInventory, Medicine } from '@/types/database'
 
@@ -25,6 +26,7 @@ export function PharmacyDetailPage() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false)
   const [selectedMedicines, setSelectedMedicines] = useState<string[]>([])
   const [requestNotes, setRequestNotes] = useState('')
+  const [prescriptionFile, setPrescriptionFile] = useState<PrescriptionFile | null>(null)
 
   const { data: pharmacy, isLoading: pharmacyLoading } = useQuery({
     queryKey: ['pharmacy-detail', id],
@@ -85,6 +87,12 @@ export function PharmacyDetailPage() {
       if (!pharmacy || selectedMedicines.length === 0) {
         throw new Error('Select at least one medicine')
       }
+      if (!prescriptionFile) {
+        throw new Error('Please upload your doctor prescription (PDF, JPG, or PNG) to request medicines')
+      }
+
+      // Upload prescription (Supabase storage with resilient Data URL fallback)
+      const uploaded = await uploadPrescription(prescriptionFile, profile!.id)
 
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -93,6 +101,9 @@ export function PharmacyDetailPage() {
           pharmacy_id: pharmacy.id,
           status: 'pending',
           notes: requestNotes || null,
+          prescription_url: uploaded.url,
+          prescription_name: uploaded.name,
+          prescription_type: uploaded.type,
         })
         .select()
         .single()
@@ -119,17 +130,18 @@ export function PharmacyDetailPage() {
           userId: pharmacy.owner_id,
           type: 'new_request',
           title: 'New Medicine Order Request',
-          body: `Patient ${profile?.full_name || 'A patient'} requested ${items.length} medicine(s). Please review and generate a bill.`,
+          body: `Patient ${profile?.full_name || 'A patient'} requested ${items.length} medicine(s) with prescription attached. Please review and generate a bill.`,
           referenceId: order.id,
         })
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orders'] })
-      toast.success('Refill request sent to pharmacy!')
+      toast.success('Refill request with prescription sent to pharmacy!')
       setIsRequestModalOpen(false)
       setSelectedMedicines([])
       setRequestNotes('')
+      setPrescriptionFile(null)
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -231,17 +243,22 @@ export function PharmacyDetailPage() {
       {/* Refill Request Modal */}
       <Modal
         isOpen={isRequestModalOpen}
-        onClose={() => { setIsRequestModalOpen(false); setSelectedMedicines([]) }}
+        onClose={() => {
+          setIsRequestModalOpen(false)
+          setSelectedMedicines([])
+          setRequestNotes('')
+          setPrescriptionFile(null)
+        }}
         title={`Request refill from ${pharmacy.name}`}
-        description="Choose from your regular medicines to request an order."
-        size="md"
+        description="Select medicines and upload your doctor's prescription."
+        size="lg"
       >
         <div className="space-y-4">
           <div>
-            <p className="text-sm font-medium text-slate-700 mb-2">Select medicines</p>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Select medicines *</p>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {patientMedicines.map((med) => (
-                <label key={med.id} className="flex items-center gap-2.5 p-2.5 rounded border border-border hover:bg-slate-50 cursor-pointer">
+                <label key={med.id} className="flex items-center gap-2.5 p-2.5 rounded border border-border dark:border-[#30363D] hover:bg-slate-50 dark:hover:bg-[#21262D] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedMedicines.includes(med.id)}
@@ -255,12 +272,22 @@ export function PharmacyDetailPage() {
                     className="w-4 h-4 rounded border-border text-primary-600"
                   />
                   <div>
-                    <p className="text-sm font-medium text-slate-900">{med.name}</p>
-                    <p className="text-xs text-slate-400">{med.current_quantity} {med.unit}s remaining</p>
+                    <p className="text-sm font-medium text-slate-900 dark:text-[#F0F6FC]">{med.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-[#8B949E]">{med.current_quantity} {med.unit}s remaining</p>
                   </div>
                 </label>
               ))}
             </div>
+          </div>
+
+          {/* Prescription Upload Section */}
+          <div className="pt-1">
+            <PrescriptionUpload
+              value={prescriptionFile}
+              onChange={setPrescriptionFile}
+              required
+              disabled={requestMutation.isPending}
+            />
           </div>
 
           <Textarea
@@ -271,13 +298,22 @@ export function PharmacyDetailPage() {
           />
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" onClick={() => { setIsRequestModalOpen(false); setSelectedMedicines([]) }}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setIsRequestModalOpen(false)
+                setSelectedMedicines([])
+                setRequestNotes('')
+                setPrescriptionFile(null)
+              }}
+              disabled={requestMutation.isPending}
+            >
               Cancel
             </Button>
             <Button
               onClick={() => requestMutation.mutate()}
               isLoading={requestMutation.isPending}
-              disabled={selectedMedicines.length === 0}
+              disabled={selectedMedicines.length === 0 || !prescriptionFile}
             >
               Submit request
             </Button>

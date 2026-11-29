@@ -25,6 +25,7 @@ import { PageLoader } from '@/components/ui/LoadingSpinner'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { OrderTimeline } from '@/components/ui/OrderTimeline'
+import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
 import { formatDate, formatDateTime, formatCurrency, parseBillMetadata, cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
 import type { Order, Profile, Pharmacy, OrderItem, Bill, BillItem } from '@/types/database'
@@ -544,6 +545,15 @@ export function AdminOrdersPage() {
                 </div>
               </div>
             </div>
+
+            {/* 3.5. Doctor Prescription */}
+            <PrescriptionCard
+              url={selectedOrder.prescription_url}
+              name={selectedOrder.prescription_name}
+              type={selectedOrder.prescription_type}
+              title="Doctor's Prescription"
+              description="Uploaded by patient during order creation."
+            />
 
             {/* 4. Medicines Requested */}
             <div className="rounded-lg border border-border dark:border-[#30363D] bg-white dark:bg-[#161B22] overflow-hidden">

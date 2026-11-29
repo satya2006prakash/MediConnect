@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/FormField'
+import { PrescriptionCard } from '@/components/ui/PrescriptionCard'
 import { formatDate, formatCurrency, parseBillMetadata, generateUniqueBillNumber, cn } from '@/lib/utils'
 import { sendAppNotification } from '@/lib/notifications'
 import toast from 'react-hot-toast'
@@ -243,20 +244,36 @@ export function PharmacyRequestDetailPage() {
         <Card>
           <CardHeader title="Patient" />
           <div className="text-sm space-y-1">
-            <p className="font-medium text-slate-900">{request.patient?.full_name}</p>
-            <p className="text-slate-500">{request.patient?.phone}</p>
-            <p className="text-slate-500">{request.patient?.city}</p>
+            <p className="font-medium text-slate-900 dark:text-[#F0F6FC]">{request.patient?.full_name}</p>
+            <p className="text-slate-500 dark:text-[#8B949E]">{request.patient?.phone}</p>
+            <p className="text-slate-500 dark:text-[#8B949E]">{request.patient?.city}</p>
+            {request.notes && (
+              <div className="pt-2 mt-2 border-t border-border dark:border-[#30363D]">
+                <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] uppercase tracking-wider">Patient Note</p>
+                <p className="text-slate-700 dark:text-slate-300 italic mt-0.5">{request.notes}</p>
+              </div>
+            )}
           </div>
         </Card>
+
+        {/* Doctor Prescription Section */}
+        <PrescriptionCard
+          url={request.prescription_url}
+          name={request.prescription_name}
+          type={request.prescription_type}
+          title="Patient's Doctor Prescription"
+          description="Uploaded by patient with this order. Review carefully before accepting and dispensing medicines."
+          requiredWarning={!request.prescription_url}
+        />
 
         {/* Requested medicines */}
         <Card>
           <CardHeader title="Medicines requested" />
           <div className="space-y-2">
             {request.items?.map((item) => (
-              <div key={item.id} className="flex justify-between text-sm py-1 border-b border-border last:border-0">
-                <span className="text-slate-900">{item.medicine_name}</span>
-                <span className="text-slate-500">{item.quantity_requested} {item.unit}s</span>
+              <div key={item.id} className="flex justify-between text-sm py-1 border-b border-border dark:border-[#30363D] last:border-0">
+                <span className="text-slate-900 dark:text-[#F0F6FC]">{item.medicine_name}</span>
+                <span className="text-slate-500 dark:text-[#8B949E]">{item.quantity_requested} {item.unit}s</span>
               </div>
             ))}
           </div>

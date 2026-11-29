@@ -283,6 +283,8 @@ export const demoPharmacyInventory: PharmacyInventory[] = [
   },
 ]
 
+const samplePrescriptionSvg1 = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" fill="none"><rect width="600" height="800" fill="%23FFFFFF"/><rect x="20" y="20" width="560" height="760" rx="8" fill="%23F8FAFC" stroke="%23CBD5E1" stroke-width="2"/><rect x="20" y="20" width="560" height="90" rx="8" fill="%232563EB"/><text x="50" y="55" font-family="sans-serif" font-size="20" font-weight="bold" fill="%23FFFFFF">DR. RAJESH SHARMA, M.D.</text><text x="50" y="78" font-family="sans-serif" font-size="12" fill="%23DBEAFE">Senior Consultant Physician · Reg No: MCI-284910</text><text x="50" y="94" font-family="sans-serif" font-size="11" fill="%23BFDBFE">City Care Hospital %26 Medical Centre, Mumbai</text><line x1="40" y1="140" x2="560" y2="140" stroke="%23E2E8F0" stroke-width="1"/><text x="50" y="160" font-family="sans-serif" font-size="13" font-weight="600" fill="%23334155">Patient: Arjun Verma</text><text x="320" y="160" font-family="sans-serif" font-size="13" fill="%2364748B">Date: 20 Feb 2026</text><text x="50" y="185" font-family="sans-serif" font-size="13" fill="%2364748B">Age/Gender: 38 Yrs / Male</text><text x="320" y="185" font-family="sans-serif" font-size="13" fill="%2364748B">Diagnosis: Type 2 Diabetes %26 Dyslipidemia</text><line x1="40" y1="210" x2="560" y2="210" stroke="%23CBD5E1" stroke-width="1"/><text x="50" y="260" font-family="serif" font-size="36" font-weight="bold" fill="%232563EB">Rx</text><text x="60" y="310" font-family="sans-serif" font-size="15" font-weight="bold" fill="%230F172A">1. Tab. Metformin Hydrochloride 500mg</text><text x="80" y="335" font-family="sans-serif" font-size="13" fill="%23475467">Dosage: 1 Tablet twice daily (1-0-1) after meals x 30 days</text><text x="60" y="390" font-family="sans-serif" font-size="15" font-weight="bold" fill="%230F172A">2. Tab. Atorvastatin 10mg</text><text x="80" y="415" font-family="sans-serif" font-size="13" fill="%23475467">Dosage: 1 Tablet at bedtime (0-0-1) x 30 days</text><rect x="50" y="470" width="500" height="70" rx="6" fill="%23EFF6FF" stroke="%23BFDBFE" stroke-width="1"/><text x="70" y="500" font-family="sans-serif" font-size="12" font-weight="600" fill="%231E40AF">Advice / Instructions:</text><text x="70" y="522" font-family="sans-serif" font-size="12" fill="%233B82F6">Low sugar and low fat diet. 30 mins brisk walk daily. Review after 1 month.</text><line x1="380" y1="690" x2="540" y2="690" stroke="%230F172A" stroke-width="1"/><text x="400" y="710" font-family="sans-serif" font-size="12" font-weight="bold" fill="%230F172A">Dr. Rajesh Sharma</text><text x="415" y="726" font-family="sans-serif" font-size="11" fill="%2364748B">Signature %26 Seal</text></svg>`
+
 export const demoOrders: any[] = [
 
   {
@@ -291,6 +293,9 @@ export const demoOrders: any[] = [
     pharmacy_id: 'pharmacy-1',
     status: 'bill_generated',
     notes: 'Please pack 1 month course of Metformin and Atorvastatin',
+    prescription_name: 'Dr_Sharma_Prescription_Metformin.png',
+    prescription_type: 'image/png',
+    prescription_url: samplePrescriptionSvg1,
     created_at: '2026-02-20T14:30:00Z',
     updated_at: '2026-02-20T15:10:00Z',
     pharmacy: {
@@ -331,6 +336,9 @@ export const demoOrders: any[] = [
     pharmacy_id: 'pharmacy-2',
     status: 'dispatched',
     notes: 'Refill Pantoprazole 40mg',
+    prescription_name: 'Dr_Mehta_Prescription_Pantoprazole.png',
+    prescription_type: 'image/png',
+    prescription_url: samplePrescriptionSvg1,
     created_at: '2026-02-18T10:15:00Z',
     updated_at: '2026-02-18T14:45:00Z',
     pharmacy: {

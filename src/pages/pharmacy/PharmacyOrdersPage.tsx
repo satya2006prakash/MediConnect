@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, ArrowRight, Search, CheckCircle2 } from 'lucide-react'
+import { ShoppingBag, ArrowRight, Search, CheckCircle2, FileText } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/authStore'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -238,6 +238,12 @@ export function PharmacyOrdersPage() {
                     {billMeta?.billNumber && (
                       <span className="font-mono text-[11px] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/60 px-2 py-0.5 rounded border border-primary-200 dark:border-primary-800/60">
                         {billMeta.billNumber}
+                      </span>
+                    )}
+                    {order.prescription_url && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                        <FileText className="w-3 h-3" />
+                        Rx
                       </span>
                     )}
                   </div>
